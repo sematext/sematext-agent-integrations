@@ -4,6 +4,7 @@ data:
       database,
       table,
       sum(bytes) AS bytes,
+      sum(data_uncompressed_bytes) AS bytes_uncompressed,
       count() AS parts,
       sum(rows) AS rows
     FROM system.parts
@@ -33,6 +34,12 @@ observation:
         source: bytes
         type: long_gauge
         label: Table size on disk
+        unit: bytes
+      - name: mergetree.table.size.uncompressed
+        source: bytes_uncompressed
+        type: long_gauge
+        label: Table size uncompressed
+        description: uncompressed size of the table's active parts; divide by table size on disk for the compression ratio
         unit: bytes
       - name: mergetree.table.parts
         source: parts

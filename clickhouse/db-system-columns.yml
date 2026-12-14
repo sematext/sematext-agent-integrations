@@ -1,0 +1,66 @@
+type: db
+data:
+  # Largest 50 columns by size on disk, plus one `_all` row so the result is never empty
+  # (the agent logs a warning for every empty result). system.columns reads part metadata only.
+  query: SELECT * FROM (
+      SELECT
+        database,
+        table,
+        name AS column,
+        data_compressed_bytes AS bytes,
+        data_uncompressed_bytes AS bytes_uncompressed
+      FROM system.columns
+      WHERE data_compressed_bytes > 0
+      ORDER BY data_compressed_bytes DESC
+      LIMIT 50
+    )
+    UNION ALL
+    SELECT
+      '_all' AS database,
+      '_all' AS table,
+      '_all' AS column,
+      sum(data_compressed_bytes) AS bytes,
+      sum(data_uncompressed_bytes) AS bytes_uncompressed
+    FROM system.columns;
+  dbUrl: jdbc:clickhouse://${ST_MONITOR_CLICKHOUSE_DB_HOST_PORT}/system
+  dbDriverClass: ru.yandex.clickhouse.ClickHouseDriver
+  dbUser: ${ST_MONITOR_CLICKHOUSE_DB_USER}
+  dbPassword: ${ST_MONITOR_CLICKHOUSE_DB_PASSWORD}
+
+observation:
+  - name: mergetree_column_stats
+    metricNamespace: clickhouse
+
+    metric:
+      - name: database
+        source: database
+        type: text
+        send: false
+      - name: table
+        source: table
+        type: text
+        send: false
+      - name: column
+        source: column
+        type: text
+        send: false
+      - name: mergetree.column.size
+        source: bytes
+        type: long_gauge
+        label: Column size on disk
+        description: compressed size of the column in the table's active parts (largest 50 columns, plus _all for all columns)
+        unit: bytes
+      - name: mergetree.column.size.uncompressed
+        source: bytes_uncompressed
+        type: long_gauge
+        label: Column size uncompressed
+        description: uncompressed size of the column in the table's active parts; divide by column size on disk for the compression ratio
+        unit: bytes
+
+    tag:
+      - name: clickhouse.database
+        value: eval:${database}
+      - name: clickhouse.table
+        value: eval:${table}
+      - name: clickhouse.column
+        value: eval:${column}
