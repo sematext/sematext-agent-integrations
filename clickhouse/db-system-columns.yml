@@ -1,9 +1,5 @@
 type: db
 data:
-  # Largest 20 columns by size on disk, plus one `_all` row so the result is never empty
-  # (the agent logs a warning for every empty result). system.columns reads part metadata only.
-  # Only wide parts report per-column sizes. Compact parts (under min_bytes_for_wide_part,
-  # 10 MB by default) report 0, so small tables don't appear here; use db-system-parts.yml for them.
   query: SELECT * FROM (
       SELECT
         database,

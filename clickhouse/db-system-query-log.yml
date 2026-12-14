@@ -1,11 +1,5 @@
 type: db
 data:
-  # Top 10 query shapes of the last minute by rows read, plus one `_all` row with the totals, so the result
-  # is never empty (the agent logs a warning for every empty result). Values are per minute.
-  # normalizeQuery() replaces literals with `?`, so query text carries no values. Queries that read only
-  # system tables (including the agent's own) are left out.
-  # Needs SELECT on system.query_log. Without it the query fails and the agent retries every few minutes;
-  # all other ClickHouse metrics are unaffected.
   query: SELECT * FROM (
       SELECT
         hex(normalized_query_hash) AS query_hash,
