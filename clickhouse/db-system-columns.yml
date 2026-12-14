@@ -1,7 +1,9 @@
 type: db
 data:
-  # Largest 50 columns by size on disk, plus one `_all` row so the result is never empty
+  # Largest 20 columns by size on disk, plus one `_all` row so the result is never empty
   # (the agent logs a warning for every empty result). system.columns reads part metadata only.
+  # Only wide parts report per-column sizes. Compact parts (under min_bytes_for_wide_part,
+  # 10 MB by default) report 0, so small tables don't appear here; use db-system-parts.yml for them.
   query: SELECT * FROM (
       SELECT
         database,
@@ -12,7 +14,7 @@ data:
       FROM system.columns
       WHERE data_compressed_bytes > 0
       ORDER BY data_compressed_bytes DESC
-      LIMIT 50
+      LIMIT 20
     )
     UNION ALL
     SELECT
@@ -48,7 +50,7 @@ observation:
         source: bytes
         type: long_gauge
         label: Column size on disk
-        description: compressed size of the column in the table's active parts (largest 50 columns, plus _all for all columns)
+        description: compressed size of the column in the table's active parts (largest 20 columns, plus _all for all columns)
         unit: bytes
       - name: mergetree.column.size.uncompressed
         source: bytes_uncompressed
