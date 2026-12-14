@@ -9,7 +9,7 @@ data:
   query: SELECT * FROM (
       SELECT
         hex(normalized_query_hash) AS query_hash,
-        any(substring(replaceRegexpAll(normalizeQuery(query), '\\s+', ' '), 1, 150)) AS query_text,
+        substring(replaceRegexpAll(normalizeQuery(any(query)), '\\s+', ' '), 1, 150) AS query_text,
         count() AS queries,
         countIf(type = 'ExceptionWhileProcessing') AS errors,
         sum(read_rows) AS read_rows,
