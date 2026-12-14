@@ -92,6 +92,73 @@ observation:
         value: json:smile:/_nodes/_local?format=smile $.nodes.${localNodeId} return:pathTags:localNodeId
 
 
+  - name: indexStats_store_primary
+    metricNamespace: opensearch
+    path: $.indices.${indexName}.shards.${shard}[?(@.routing.node=${nodeId} && @.routing.primary=true)].store
+
+    metric:
+      - name: index.files.size.primary
+        source: size_in_bytes
+        type: long_gauge
+        agentAggregation: SUM
+        label: primary size on disk
+        description: size on the disk of primary shards only (one copy of the data)
+        unit: bytes
+
+    tag:
+      - name: opensearch.cluster
+        value: json:smile:/_cluster/health?format=smile $.cluster_name
+
+      - name: opensearch.node.id
+        value: ${nodeId}
+
+      - name: opensearch.node
+        value: json:smile:/_nodes/_local?format=smile $.nodes.${localNodeId}.name
+
+      - name: opensearch.node.role
+        value: json:smile:/_nodes/_local?format=smile $.nodes.${localNodeId}.roles return:ConcatCollection()
+
+      - name: opensearch.index
+        value: ${indexName}
+
+    accept:
+      - name: nodeId
+        value: json:smile:/_nodes/_local?format=smile $.nodes.${localNodeId} return:pathTags:localNodeId
+
+
+  - name: indexStats_docs_primary
+    metricNamespace: opensearch
+    path: $.indices.${indexName}.shards.${shard}[?(@.routing.node=${nodeId} && @.routing.primary=true)].docs
+
+    metric:
+      - name: index.docs.primary
+        source: count
+        type: long_gauge
+        agentAggregation: SUM
+        label: primary docs count
+        description: docs count on primary shards only; primary size on disk / primary docs count is bytes per document
+
+    tag:
+      - name: opensearch.cluster
+        value: json:smile:/_cluster/health?format=smile $.cluster_name
+
+      - name: opensearch.node.id
+        value: ${nodeId}
+
+      - name: opensearch.node
+        value: json:smile:/_nodes/_local?format=smile $.nodes.${localNodeId}.name
+
+      - name: opensearch.node.role
+        value: json:smile:/_nodes/_local?format=smile $.nodes.${localNodeId}.roles return:ConcatCollection()
+
+      - name: opensearch.index
+        value: ${indexName}
+
+    accept:
+      - name: nodeId
+        value: json:smile:/_nodes/_local?format=smile $.nodes.${localNodeId} return:pathTags:localNodeId
+
+
   - name: indexStats_indexing_total
     metricNamespace: opensearch
     path: $.indices.${indexName}.shards.${shard}[?(@.routing.node=${nodeId})].indexing
