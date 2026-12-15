@@ -16,8 +16,5 @@ The agent reads system tables only. Users from `users.xml`, including `default`,
 ```sql
 GRANT SELECT ON system.metrics, SELECT ON system.events, SELECT ON system.asynchronous_metrics,
       SELECT ON system.parts, SELECT ON system.replicas, SELECT ON system.dictionaries TO sematext;
-GRANT SHOW ON *.* TO sematext;                 -- without it, system.parts and system.columns return no rows
-GRANT SELECT ON system.query_log TO sematext;  -- top queries (db-system-query-log.yml)
+GRANT SHOW ON *.* TO sematext;  -- without it, system.parts and system.columns return no rows
 ```
-
-Without the `system.query_log` grant, top queries are not collected, the agent logs one failure about every 30 seconds, and all other metrics keep working. Query text is normalized (literals become `?`) and cut to 150 characters.
